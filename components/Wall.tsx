@@ -345,7 +345,7 @@ export function Wall({ bundle }: { bundle: LeaderboardBundle }) {
               className="flex items-center justify-center gap-2.5 rounded-2xl px-5 py-4 text-center"
               style={{ background: "linear-gradient(90deg, var(--ember), var(--spark))", color: "#1a0d04" }}
             >
-              <FlickerFlame />
+              <FlickerFlame reduce={!!reduce} />
               <span className="text-[15px] font-bold sm:text-[16px]">{d.cta.demo}</span>
             </motion.div>
           </Link>
@@ -1413,11 +1413,11 @@ function WallShareButton({ d }: { d: Dict }) {
 
 // A tiny living flame inside the CTA — cheap (one icon, no canvas) stand-in for "there's a
 // real fire in there," reinforcing the button is a portal into the actual mechanic.
-function FlickerFlame() {
+function FlickerFlame({ reduce }: { reduce: boolean }) {
   return (
     <motion.span
       className="inline-flex"
-      animate={{ scale: [1, 1.12, 0.96, 1.05, 1], rotate: [0, -3, 2, -1, 0] }}
+      animate={reduce ? undefined : { scale: [1, 1.12, 0.96, 1.05, 1], rotate: [0, -3, 2, -1, 0] }}
       transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
     >
       <Flame size={18} fill="#1a0d04" style={{ color: "#1a0d04" }} />
@@ -1440,9 +1440,9 @@ function HeroGlow({ reduce }: { reduce: boolean }) {
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
     const blobs = [
-      { baseX: 0.22, baseY: 0.15, r: 0.55, hue: "rgba(255,150,60,", speed: 0.00018, phase: 0, ampX: 0.08, ampY: 0.05 },
-      { baseX: 0.82, baseY: 0.1, r: 0.42, hue: "rgba(139,124,255,", speed: 0.00022, phase: 2.1, ampX: 0.06, ampY: 0.06 },
-      { baseX: 0.55, baseY: 0.9, r: 0.5, hue: "rgba(255,196,102,", speed: 0.00015, phase: 4.3, ampX: 0.07, ampY: 0.04 },
+      { baseX: 0.22, baseY: 0.15, r: 0.55, hue: "rgba(255,150,60,", speed: 0.0003, phase: 0, ampX: 0.1, ampY: 0.06 },
+      { baseX: 0.82, baseY: 0.1, r: 0.42, hue: "rgba(139,124,255,", speed: 0.00036, phase: 2.1, ampX: 0.08, ampY: 0.07 },
+      { baseX: 0.55, baseY: 0.9, r: 0.5, hue: "rgba(255,196,102,", speed: 0.00026, phase: 4.3, ampX: 0.09, ampY: 0.05 },
     ];
 
     // Reduced motion: one static frame instead of animating.
@@ -1499,8 +1499,10 @@ function HeroGlow({ reduce }: { reduce: boolean }) {
     const resume = () => {
       if (!document.hidden && onScreen && !raf) raf = requestAnimationFrame(frame);
     };
-    const io = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
+    const io = new IntersectionObserver((entries) => {
+      // Several entries can arrive in one callback (fast scroll out and back in): the last
+      // one is the current state.
+      onScreen = entries[entries.length - 1].isIntersecting;
       resume();
     });
     io.observe(parent);
@@ -1517,10 +1519,13 @@ function HeroGlow({ reduce }: { reduce: boolean }) {
   return <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
 }
 
+// How far the ember layer drifts down as the page scrolls (subtle parallax).
+const EMBER_PARALLAX = 140;
+
 export function AmbientEmbers({ reduce }: { reduce: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 800], [0, 140]);
+  const y = useTransform(scrollY, [0, 800], [0, EMBER_PARALLAX]);
 
   useEffect(() => {
     if (reduce) return;
@@ -1530,59 +1535,100 @@ export function AmbientEmbers({ reduce }: { reduce: boolean }) {
     if (!ctx) return;
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
     let raf = 0;
-    const parts: { x: number; y: number; vy: number; life: number; size: number; hue: number; ph: number }[] = [];
+    let last = 0;
+    let spawnDebt = 0;
+    // Embers per second and the live cap scale with the viewport area: a phone gets about a
+    // third of a laptop's embers instead of the same count packed into a smaller screen.
+    let rate = 0;
+    let cap = 0;
+    const parts: { x: number; y: number; vy: number; life: number; decay: number; size: number; hue: number; ph: number }[] = [];
 
+    // The layer is EMBER_PARALLAX px taller than the viewport and starts that far above it,
+    // so the parallax shift never uncovers a band of the screen. Embers are born just below
+    // the visible bottom edge (which moves up the canvas as the layer shifts down).
     const size = () => {
       canvas.width = window.innerWidth * DPR;
-      canvas.height = window.innerHeight * DPR;
+      canvas.height = (window.innerHeight + EMBER_PARALLAX) * DPR;
+      const area = Math.min(Math.max((window.innerWidth * window.innerHeight) / (1280 * 800), 0.3), 1.6);
+      rate = 34 * area;
+      cap = Math.round(380 * area);
     };
     size();
     window.addEventListener("resize", size);
 
-    const frame = () => {
+    const frame = (t: number) => {
+      // Time-based so a 120 Hz screen gets the same motion and density as a 60 Hz one.
+      const dt = last ? Math.min((t - last) / 1000, 0.05) : 1 / 60;
+      last = t;
       const w = canvas.width, h = canvas.height;
+      const bottom = (window.innerHeight + EMBER_PARALLAX - y.get()) * DPR;
       ctx.clearRect(0, 0, w, h);
-      if (Math.random() < 0.5)
-        parts.push({ x: Math.random() * w, y: h + 10, vy: -(0.25 + Math.random() * 0.7), life: 1, size: 0.6 + Math.random() * 1.7, hue: 20 + Math.random() * 26, ph: Math.random() * 6.28 });
+      spawnDebt += rate * dt;
+      while (spawnDebt >= 1 && parts.length < cap) {
+        spawnDebt -= 1;
+        parts.push({
+          x: Math.random() * w,
+          y: bottom + 10 * DPR,
+          vy: -(18 + Math.random() * 52),
+          life: 1,
+          decay: 1 / (7 + Math.random() * 6),
+          size: 0.6 + Math.random() * 1.9,
+          hue: 20 + Math.random() * 26,
+          ph: Math.random() * 6.28,
+        });
+      }
+      if (spawnDebt > 1) spawnDebt = 1;
+      ctx.globalCompositeOperation = "lighter";
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
-        p.y += p.vy * DPR;
-        p.x += Math.sin(p.y * 0.01 + p.ph) * 0.5;
-        p.life -= 0.0035;
+        p.y += p.vy * DPR * dt;
+        p.x += Math.sin(p.y * 0.01 + p.ph) * 30 * dt;
+        p.life -= p.decay * dt;
         if (p.life <= 0 || p.y < -20) { parts.splice(i, 1); continue; }
-        ctx.globalAlpha = Math.max(0, p.life * 0.5);
+        // Quick fade-in at birth, then a slow fade as it cools on the way up.
+        const a = Math.min(1, (1 - p.life) * 10) * Math.sqrt(p.life) * 0.62;
+        const r = p.size * DPR;
         ctx.fillStyle = `hsl(${p.hue},100%,62%)`;
+        // Soft halo on the bigger embers so they read as glowing, not as flat dots.
+        if (p.size > 1.6) {
+          ctx.globalAlpha = a * 0.16;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r * 3.2, 0, 6.28);
+          ctx.fill();
+        }
+        ctx.globalAlpha = a;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * DPR, 0, 6.28);
+        ctx.arc(p.x, p.y, r, 0, 6.28);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (parts.length > 180) parts.splice(0, parts.length - 180);
+      ctx.globalCompositeOperation = "source-over";
       // Stop scheduling while the tab is hidden — a background tab burning CPU/battery on a
       // purely decorative animation nobody can see is wasted work, browser throttling aside.
       if (document.hidden) {
         raf = 0;
+        last = 0;
         return;
       }
       raf = requestAnimationFrame(frame);
     };
     const resume = () => {
-      if (!document.hidden && !raf) frame();
+      if (!document.hidden && !raf) raf = requestAnimationFrame(frame);
     };
     document.addEventListener("visibilitychange", resume);
-    frame();
+    raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", size);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [reduce]);
+  }, [reduce, y]);
 
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10"
-      style={{ y: reduce ? 0 : y }}
+      className="pointer-events-none fixed inset-x-0 bottom-0 -z-10"
+      style={{ top: -EMBER_PARALLAX, y: reduce ? 0 : y }}
     >
       <canvas ref={canvasRef} className="h-full w-full opacity-70" />
     </motion.div>

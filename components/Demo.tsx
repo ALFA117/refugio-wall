@@ -531,18 +531,29 @@ function StartScreen({
         </div>
       </motion.div>
 
+      {/* The entrance fade lives in the same `animate` as the glow pulse: spreading anim(0.22)
+          and then passing a separate `animate` replaced the fade-in, so the button stayed at
+          opacity 0 for everyone without reduced motion. */}
       <motion.button
-        {...anim(0.22)}
         type="button"
         onClick={onPlay}
         whileHover={reduce ? undefined : { scale: 1.03 }}
         whileTap={reduce ? undefined : { scale: 0.96 }}
+        initial={reduce ? undefined : { opacity: 0, y: 16 }}
         animate={
           reduce
             ? undefined
-            : { boxShadow: ["0 16px 40px -14px rgba(255,150,60,0.8)", "0 16px 56px -8px rgba(255,180,80,1)", "0 16px 40px -14px rgba(255,150,60,0.8)"] }
+            : {
+                opacity: 1,
+                y: 0,
+                boxShadow: ["0 16px 40px -14px rgba(255,150,60,0.8)", "0 16px 56px -8px rgba(255,180,80,1)", "0 16px 40px -14px rgba(255,150,60,0.8)"],
+              }
         }
-        transition={{ boxShadow: { duration: 1.8, repeat: Infinity, ease: "easeInOut" } }}
+        transition={{
+          opacity: { duration: 0.5, ease: EASE_OUT, delay: 0.22 },
+          y: { duration: 0.5, ease: EASE_OUT, delay: 0.22 },
+          boxShadow: { duration: 1.8, repeat: Infinity, ease: "easeInOut" },
+        }}
         className="mt-4 inline-flex min-h-16 w-full items-center justify-center gap-2 rounded-full text-[18px] font-bold"
         style={{
           background: "linear-gradient(90deg, var(--ember), var(--spark))",

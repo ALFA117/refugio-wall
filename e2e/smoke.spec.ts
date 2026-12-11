@@ -5,6 +5,15 @@ import { test, expect, type Locator } from "@playwright/test";
 // profile resolves. Sample data is always present (no KV env vars in CI), so this never
 // depends on live data existing.
 
+// Effective opacity (the element's own times every ancestor's). Playwright's toBeVisible()
+// counts an element at opacity 0 as visible, so a fade-in that never finishes would pass it.
+const opacityOf = (loc: Locator) =>
+  loc.evaluate((el) => {
+    let o = 1;
+    for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+    return o;
+  });
+
 test("home loads with the leaderboard and language toggle", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("Guardians");
@@ -16,7 +25,11 @@ test("home loads with the leaderboard and language toggle", async ({ page }) => 
 
 test("demo page loads and shows the play button", async ({ page }) => {
   await page.goto("/demo");
-  await expect(page.getByRole("button", { name: /play/i }).first()).toBeVisible();
+  const play = page.getByRole("button", { name: /play/i }).first();
+  await expect(play).toBeVisible();
+  // The entrance fade must actually finish: a second `animate` prop once overrode it and left
+  // the main call to action at opacity 0 for every visitor without reduced motion.
+  await expect.poll(() => opacityOf(play)).toBe(1);
 });
 
 test("a real guardian profile resolves", async ({ page }) => {
@@ -83,13 +96,6 @@ test.describe("prefers-reduced-motion", () => {
   // reduced-motion visitors used to hit a hydration error on / and /demo, and get the roster
   // and profile stuck at the server's `opacity: 0` (present in the DOM, but blank on screen).
   test.use({ contextOptions: { reducedMotion: "reduce" } });
-
-  const opacityOf = (loc: Locator) =>
-    loc.evaluate((el) => {
-      let o = 1;
-      for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
-      return o;
-    });
 
   test("pages hydrate without errors", async ({ page }) => {
     const errors: string[] = [];
