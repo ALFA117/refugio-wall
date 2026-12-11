@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 // only — "minor"/"moderate" flags from axe include a lot of judgment calls (heading order on a
 // single-h1 page, landmark redundancy) that were already reasoned through by hand earlier in
 // this project; failing CI on those would just make the check noisy, not more useful.
-// The redesign fades rows and panels in (staggered, framer-motion driven). Axe samples colours
+// The pages fade rows and panels in (staggered, framer-motion driven). Axe samples colours
 // as they are, so a scan mid-fade reports text at 1.1:1 that settles at full contrast. Wait
 // until the effective opacity of every element that carries text has stopped changing.
 async function textSettled(page: Page) {

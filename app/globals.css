@@ -27,7 +27,7 @@
   --silver: #cdd3e6;
   --bronze: #d98a5a;
 
-  /* Self-hosted via next/font/google in app/layout.tsx (--font-display); system serif is the
+  /* Self-hosted via next/font/local in app/layout.tsx (--font-display); system serif is the
      fallback while it loads and for any context outside the Next.js font pipeline. */
   --serif: var(--font-display), "Iowan Old Style", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
