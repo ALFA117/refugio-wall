@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Flame, Crown, Search, X } from "lucide-react";
 import type { Guardian } from "@/lib/leaderboard";
 import { DICTS } from "@/lib/i18n";
@@ -13,6 +13,7 @@ import { useLang } from "./useLang";
 import { LangToggle } from "./LangToggle";
 import { AmbientEmbers, GuardianDot, Badge, guardianHref } from "./Wall";
 import { TickerNumber } from "./TickerNumber";
+import { useReducedMotionSafe } from "./useReducedMotionSafe";
 
 export function CompareView({
   entries,
@@ -27,7 +28,7 @@ export function CompareView({
   rankA: number;
   rankB: number;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [lang, setLang] = useLang();
   const d = DICTS[lang];
   const router = useRouter();
@@ -45,7 +46,7 @@ export function CompareView({
   }
 
   return (
-    <main className="relative mx-auto min-h-dvh w-full max-w-2xl px-5 pb-24 pt-14 sm:pt-20">
+    <main className="relative mx-auto min-h-dvh w-full max-w-2xl px-5 pb-24 pt-14 sm:pt-20" key={reduce ? "reduced-motion" : "motion"}>
       <AmbientEmbers reduce={!!reduce} />
 
       <div className="relative z-10 flex items-center justify-between">

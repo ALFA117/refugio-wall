@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft, Users, Flame, Swords, TrendingUp, Crown, Zap } from "lucide-react";
 import type { Guardian } from "@/lib/leaderboard";
 import { DICTS } from "@/lib/i18n";
@@ -12,9 +12,10 @@ import { useLang } from "./useLang";
 import { LangToggle } from "./LangToggle";
 import { AmbientEmbers, guardianHref } from "./Wall";
 import { TickerNumber } from "./TickerNumber";
+import { useReducedMotionSafe } from "./useReducedMotionSafe";
 
 export function StatsPage({ entries, gainer }: { entries: Guardian[]; gainer?: { name: string; delta: number } | null }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [lang, setLang] = useLang();
   const d = DICTS[lang];
 
@@ -34,7 +35,7 @@ export function StatsPage({ entries, gainer }: { entries: Guardian[]; gainer?: {
   }));
 
   return (
-    <main className="relative mx-auto min-h-dvh w-full max-w-2xl px-5 pb-24 pt-14 sm:pt-20">
+    <main className="relative mx-auto min-h-dvh w-full max-w-2xl px-5 pb-24 pt-14 sm:pt-20" key={reduce ? "reduced-motion" : "motion"}>
       <AmbientEmbers reduce={!!reduce} />
 
       <div className="relative z-10 flex items-center justify-between">

@@ -1,12 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "./useReducedMotionSafe";
 
 // Minimal trend line — no axes, no labels, just shape. Renders nothing if there's under 2
 // points (a single dot isn't a trend), which is always the case in sample-data mode since
 // history only accumulates once the DCL server is actually pushing daily snapshots.
 export function Sparkline({ values, width = 120, height = 32 }: { values: number[]; width?: number; height?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   if (values.length < 2) return null;
 
   const min = Math.min(...values);

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 
 // A real end-to-end pass through the pages that carry the site's actual purpose: the
 // leaderboard loads, the language toggle works, the playable demo loads, and a real guardian
@@ -75,5 +75,38 @@ test.describe("first-visit onboarding", () => {
     await expect(page.getByRole("dialog")).toBeHidden();
     await page.reload();
     await expect(page.getByRole("dialog")).toBeHidden();
+  });
+});
+
+test.describe("prefers-reduced-motion", () => {
+  // framer-motion knows the preference on the client's first render but the server can't, so
+  // reduced-motion visitors used to hit a hydration error on / and /demo, and get the roster
+  // and profile stuck at the server's `opacity: 0` (present in the DOM, but blank on screen).
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  const opacityOf = (loc: Locator) =>
+    loc.evaluate((el) => {
+      let o = 1;
+      for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+      return o;
+    });
+
+  test("pages hydrate without errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    for (const path of ["/", "/demo", "/guardians", "/stats", "/guardians/emberkeeper.eth"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("the roster and a profile are actually shown, not left faded out", async ({ page }) => {
+    await page.goto("/guardians");
+    await expect.poll(() => opacityOf(page.locator("ol > li").first())).toBe(1);
+    await expect.poll(() => opacityOf(page.locator("ol > li").last())).toBe(1);
+
+    await page.goto("/guardians/emberkeeper.eth");
+    await expect.poll(() => opacityOf(page.locator("h1"))).toBe(1);
   });
 });

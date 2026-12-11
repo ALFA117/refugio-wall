@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Flame, ArrowLeft, Share2, Crown, Check, Swords } from "lucide-react";
 import type { Guardian, Source } from "@/lib/leaderboard";
 import { DICTS } from "@/lib/i18n";
@@ -12,6 +12,7 @@ import { useLang } from "./useLang";
 import { TickerNumber } from "./TickerNumber";
 import { LangToggle } from "./LangToggle";
 import { Sparkline } from "./Sparkline";
+import { useReducedMotionSafe } from "./useReducedMotionSafe";
 
 export function GuardianProfile({
   guardian,
@@ -29,7 +30,7 @@ export function GuardianProfile({
   suggestion?: string | null;
   trend?: number[];
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [lang, setLang] = useLang();
   const d = DICTS[lang];
   const isFirst = rank === 0;
@@ -37,7 +38,7 @@ export function GuardianProfile({
   const percentile = guardian && rank >= 0 && total > 1 ? Math.round(((total - rank - 1) / (total - 1)) * 100) : null;
 
   return (
-    <main className="relative mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 py-8">
+    <main className="relative mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 py-8" key={reduce ? "reduced-motion" : "motion"}>
       {guardian && (
         // Full-bleed glow behind the header — breaks out of the max-w-lg column so the profile
         // has a real light source instead of the avatar floating on flat black, same idea as

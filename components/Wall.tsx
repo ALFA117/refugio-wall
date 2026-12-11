@@ -6,7 +6,6 @@ import {
   AnimatePresence,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -24,6 +23,7 @@ import { useLang } from "./useLang";
 import { TickerNumber } from "./TickerNumber";
 import { LangToggle } from "./LangToggle";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { useReducedMotionSafe } from "./useReducedMotionSafe";
 
 // Deep-linkable profile URL for a guardian.
 export const guardianHref = (name: string) => `/guardians/${encodeURIComponent(name)}`;
@@ -44,7 +44,7 @@ const podiumItem: Variants = {
 };
 
 export function Wall({ bundle }: { bundle: LeaderboardBundle }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [lang, setLang] = useLang();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -243,7 +243,7 @@ export function Wall({ bundle }: { bundle: LeaderboardBundle }) {
   }, [onboardStep]);
 
   return (
-    <main className="relative mx-auto min-h-dvh w-full max-w-3xl px-5 pb-24 pt-14 sm:pt-20">
+    <main className="relative mx-auto min-h-dvh w-full max-w-3xl px-5 pb-24 pt-14 sm:pt-20" key={reduce ? "reduced-motion" : "motion"}>
       <AmbientEmbers reduce={!!reduce} />
       {leader && <LeaderBar leader={leader} d={d} reduce={!!reduce} newRecord={recordPulse} />}
       <EasterEggBurst active={easterEgg} />

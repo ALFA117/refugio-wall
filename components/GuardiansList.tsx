@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import type { Guardian, Source } from "@/lib/leaderboard";
 import { DICTS } from "@/lib/i18n";
@@ -10,6 +10,7 @@ import { TAP_PRESS, SNAPPY } from "@/lib/motion";
 import { useLang } from "./useLang";
 import { LangToggle } from "./LangToggle";
 import { AmbientEmbers, GuardianDot, Badge, Brasas, guardianHref } from "./Wall";
+import { useReducedMotionSafe } from "./useReducedMotionSafe";
 
 const PAGE_SIZE = 20;
 
@@ -17,7 +18,7 @@ const PAGE_SIZE = 20;
 // invisible on the site even though the data existed. This page is the full roster, with a
 // "load more" step instead of dumping a potentially long list all at once.
 export function GuardiansList({ entries, source }: { entries: Guardian[]; source: Source }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [lang, setLang] = useLang();
   const d = DICTS[lang];
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -25,7 +26,7 @@ export function GuardiansList({ entries, source }: { entries: Guardian[]; source
   const remaining = entries.length - visible;
 
   return (
-    <main className="relative mx-auto min-h-dvh w-full max-w-2xl px-5 pb-24 pt-14 sm:pt-20">
+    <main className="relative mx-auto min-h-dvh w-full max-w-2xl px-5 pb-24 pt-14 sm:pt-20" key={reduce ? "reduced-motion" : "motion"}>
       <AmbientEmbers reduce={!!reduce} />
 
       <div className="relative z-10 flex items-center justify-between">

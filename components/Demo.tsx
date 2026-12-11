@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Flame, Play, Trophy, RotateCcw, Share2, Check } from "lucide-react";
 import { DICTS, type Dict } from "@/lib/i18n";
 import { EASE_OUT, TAP_PRESS, SNAPPY } from "@/lib/motion";
@@ -10,6 +10,7 @@ import { useLang } from "./useLang";
 import { AmbientEmbers } from "./Wall";
 import { LangToggle } from "./LangToggle";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { useReducedMotionSafe } from "./useReducedMotionSafe";
 
 const FEED_GAIN = 12;
 
@@ -48,7 +49,7 @@ function vibrate(pattern: number | number[]) {
 // feels like, in under a minute, with nothing to install. Not the real multiplayer game; the
 // page says so.
 export function Demo() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const [lang, setLang] = useLang();
   const d = DICTS[lang].demo;
 
@@ -190,7 +191,7 @@ export function Demo() {
   const lowHealth = phase === "playing" && health > 0 && health < 25;
 
   return (
-    <main className="relative mx-auto min-h-dvh w-full max-w-lg px-5 pb-16 pt-8">
+    <main className="relative mx-auto min-h-dvh w-full max-w-lg px-5 pb-16 pt-8" key={reduce ? "reduced-motion" : "motion"}>
       <AmbientEmbers reduce={!!reduce} />
 
       <div className="relative z-10 flex items-center justify-between">
