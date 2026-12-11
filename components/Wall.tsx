@@ -1445,16 +1445,8 @@ function HeroGlow({ reduce }: { reduce: boolean }) {
       { baseX: 0.55, baseY: 0.9, r: 0.5, hue: "rgba(255,196,102,", speed: 0.00015, phase: 4.3, ampX: 0.07, ampY: 0.04 },
     ];
 
-    const size = () => {
-      canvas.width = parent.clientWidth * DPR;
-      canvas.height = parent.clientHeight * DPR;
-    };
-    size();
-    const ro = new ResizeObserver(size);
-    ro.observe(parent);
-
-    if (reduce) {
-      // Reduced motion: paint one static frame instead of animating.
+    // Reduced motion: one static frame instead of animating.
+    const paintStatic = () => {
       const w = canvas.width, h = canvas.height;
       for (const b of blobs) {
         const cx = b.baseX * w, cy = b.baseY * h, r = b.r * Math.max(w, h);
@@ -1464,10 +1456,25 @@ function HeroGlow({ reduce }: { reduce: boolean }) {
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
       }
-      return () => ro.disconnect();
-    }
+    };
+
+    const size = () => {
+      canvas.width = parent.clientWidth * DPR;
+      canvas.height = parent.clientHeight * DPR;
+      // Resizing clears the canvas. The animated loop repaints on its next frame, but the
+      // static frame has to be repainted here — the ResizeObserver's first callback (fired
+      // right after observe()) was wiping it, leaving reduced-motion visitors with no glow.
+      if (reduce) paintStatic();
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(parent);
+
+    if (reduce) return () => ro.disconnect();
 
     let raf = 0;
+    // Pause while the hero card is scrolled out of view, not just while the tab is hidden.
+    let onScreen = true;
     const frame = (t: number) => {
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
@@ -1483,20 +1490,26 @@ function HeroGlow({ reduce }: { reduce: boolean }) {
         ctx.fillRect(0, 0, w, h);
       }
       ctx.globalCompositeOperation = "source-over";
-      if (document.hidden) {
+      if (document.hidden || !onScreen) {
         raf = 0;
         return;
       }
       raf = requestAnimationFrame(frame);
     };
     const resume = () => {
-      if (!document.hidden && !raf) raf = requestAnimationFrame(frame);
+      if (!document.hidden && onScreen && !raf) raf = requestAnimationFrame(frame);
     };
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      resume();
+    });
+    io.observe(parent);
     document.addEventListener("visibilitychange", resume);
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
       document.removeEventListener("visibilitychange", resume);
     };
   }, [reduce]);
