@@ -27,7 +27,7 @@
 </div>
 
 > [!NOTE]
-> Until the Refugio scene is published and pushing rounds, the live site serves **representative sample data** and says so on every page (*Preview · sample data*). The guardian names and numbers in these screenshots come from that sample set.
+> Until the Refugio scene is published and pushing rounds, the live site serves **representative sample data** and labels it as a preview (*Refugio · Preview* on the Wall, *Preview data* on the roster). The guardian names and numbers in these screenshots come from that sample set.
 
 ---
 
@@ -43,7 +43,7 @@ The Wall takes the ranking **outside**, to a normal web page you can open on any
 
 - Live leaderboard with **All-time / This week / Today** filters, synced to the URL (`?tf=week` is itself shareable).
 - Search with highlight (press `/`), milestone badges and a sticky "leading" bar once the podium scrolls away.
-- Deep-linkable **guardian profiles** at `/guardians/[name]`, each with its own Open Graph share card, a Web Share button and rank/streak stats.
+- Deep-linkable **guardian profiles** at `/guardians/[name]`, each with its own Open Graph share card, a Web Share button and their rank, embers, rounds played and tier.
 - `/guardians` (full roster), `/stats` (community numbers and badge distribution) and `/compare` (any two guardians, head to head).
 - Bilingual (English by default, Spanish toggle), installable as a PWA, and a hidden easter egg (5 rapid taps on the language toggle).
 
@@ -59,14 +59,14 @@ A small, real game, not just a readout:
 <table>
 <tr>
 <td width="50%"><img src="docs/img/demo.jpg" alt="The web demo mid-round: fire intensity, streak, a piece of firewood to tap and the fire health bar" /><p align="center"><sub>The demo: tap the wood before it burns out.</sub></p></td>
-<td width="50%"><img src="docs/img/guardians.jpg" alt="The full roster of guardians as a ruled table with tier, rounds and embers" /><p align="center"><sub>Every guardian, with tier, rounds and embers.</sub></p></td>
+<td width="50%"><img src="docs/img/guardians.jpg" alt="The full roster of guardians, ranked, with tier badges and embers" /><p align="center"><sub>Every guardian, ranked, with tier and embers.</sub></p></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/img/perfil.jpg" alt="A guardian profile page with embers, rank, rounds played and tier, plus Share and Compare buttons" /><p align="center"><sub>Shareable guardian profile.</sub></p></td>
 <td width="50%"><img src="docs/img/compare.jpg" alt="Two guardians compared head to head: embers, rank, rounds and tier" /><p align="center"><sub>Head to head in <code>/compare</code>.</sub></p></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/img/stats.jpg" alt="Community stats: embers earned, guardians, rounds played, badges earned and highlights" /><p align="center"><sub>What the whole community has built.</sub></p></td>
+<td width="50%"><img src="docs/img/stats.jpg" alt="Community stats: guardians, embers earned, rounds played, average embers, the most active guardian and badges earned" /><p align="center"><sub>What the whole community has built.</sub></p></td>
 <td width="50%" align="center"><img src="docs/img/movil.jpg" alt="The Wall on a phone" width="55%" /><p align="center"><sub>Made for phones first.</sub></p></td>
 </tr>
 </table>
