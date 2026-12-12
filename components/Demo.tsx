@@ -386,13 +386,13 @@ export function Demo() {
                   </span>
                 </div>
 
-                <div className="mt-4 flex gap-2.5">
+                <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                   <motion.button
                     type="button"
                     whileTap={reduce ? undefined : { scale: 0.96 }}
                     disabled={guardians >= SEAT_COUNT}
                     onClick={() => setGuardians((g) => Math.min(SEAT_COUNT, g + 1))}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg font-medium transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-4 font-medium transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
                     style={{ background: "linear-gradient(90deg, var(--ember), var(--amber))", color: "#1a0d04" }}
                   >
                     <Flame size={15} />
@@ -403,7 +403,7 @@ export function Demo() {
                     onClick={() => setPhase("start")}
                     whileTap={reduce ? undefined : TAP_PRESS}
                     transition={SNAPPY}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-4 text-[13px] transition-colors hover:text-[var(--warm-white)]"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-4 text-[13px] transition-colors hover:text-[var(--warm-white)]"
                     style={{ borderColor: "var(--line-strong)", color: "var(--ash)" }}
                   >
                     <RotateCcw size={14} />
