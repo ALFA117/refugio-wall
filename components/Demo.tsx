@@ -386,7 +386,7 @@ export function Demo() {
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                <div className="mt-4 flex flex-col gap-2.5 min-[430px]:flex-row">
                   <motion.button
                     type="button"
                     whileTap={reduce ? undefined : { scale: 0.96 }}
